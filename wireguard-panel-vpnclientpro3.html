@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>WireGuard Config Generator — @vpnclientpro3</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root {
+    --bg-1: #090d1a;
+    --bg-2: #121a33;
+    --glass: rgba(18, 26, 52, 0.72);
+    --glass-2: rgba(255, 255, 255, 0.08);
+    --border: rgba(255, 255, 255, 0.16);
+    --text: #f8fafc;
+    --muted: #9fb0cc;
+    --cyan: #00e5ff;
+    --blue: #3b82f6;
+    --violet: #a855f7;
+    --green: #22c55e;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.18), transparent 42%),
+      radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.22), transparent 45%),
+      linear-gradient(135deg, var(--bg-1), var(--bg-2));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 16px 12px 42px;
+    color: var(--text);
+  }
+
+  .glass-card {
+    position: relative;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 24px 20px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+    width: 100%;
+    max-width: 680px;
+    overflow: hidden;
+  }
+
+  .glass-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--cyan), var(--violet), var(--blue));
+  }
+
+  .channel-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+    border-radius: 14px;
+    background: var(--glass-2);
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+
+  .channel-id {
+    font-weight: 800;
+    color: var(--cyan);
+    direction: ltr;
+    text-decoration: none;
+  }
+
+  .channel-sub {
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  h2 {
+    text-align: center;
+    margin: 0 0 18px;
+    font-size: 1.35rem;
+    letter-spacing: -0.2px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px 14px;
+  }
+
+  label {
+    display: block;
+    margin: 2px 0 6px;
+    font-weight: 700;
+    font-size: 0.86rem;
+    color: #e2e8f0;
+  }
+
+  input, select {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    outline: none;
+    font-size: 0.9rem;
+    background: rgba(8, 13, 28, 0.65);
+    color: #ffffff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.14);
+  }
+
+  input::placeholder {
+    color: rgba(203, 213, 225, 0.55);
+  }
+
+  select option {
+    background: #0f172a;
+    color: #ffffff;
+  }
+
+  textarea {
+    width: 100%;
+    height: 225px;
+    margin-top: 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(4, 7, 16, 0.78);
+    color: #38f8e8;
+    padding: 13px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    resize: vertical;
+    direction: ltr;
+    text-align: left;
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 12px 14px;
+    background: linear-gradient(135deg, #00c6ff, #0072ff);
+    color: #ffffff;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    margin-top: 10px;
+  }
+
+  .btn-row .btn {
+    margin-top: 0;
+    font-size: 0.88rem;
+  }
+
+  .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(0, 114, 255, 0.35);
+  }
+
+  .copy-btn {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(59, 130, 246, 0.35));
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .dl-btn {
+    background: linear-gradient(135deg, #16a34a, #22c55e);
+    color: #05130a;
+  }
+
+  .footer-id {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .footer-id a {
+    color: var(--cyan);
+    font-weight: 800;
+    text-decoration: none;
+    direction: ltr;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--green);
+    color: #05130a;
+    font-weight: 800;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 99;
+  }
+
+  .toast.show {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+<div class="glass-card">
+  <div class="channel-bar">
+    <span class="channel-sub">پنل ساخت کانفیگ وایرگارد</span>
+    <a class="channel-id" href="https://t.me/vpnclientpro3" target="_blank" rel="noopener">@vpnclientpro3</a>
+  </div>
+
+  <h2>🔑 ساخت کانفیگ WireGuard</h2>
+
+  <div class="form-grid">
+    <div>
+      <label for="configName">اسم کانفیگ:</label>
+      <input type="text" id="configName" placeholder="مثلاً myvpn">
+    </div>
+
+    <div>
+      <label for="users">تعداد کاربران:</label>
+      <input type="number" id="users" min="1" value="1">
+    </div>
+
+    <div>
+      <label for="traffic">حجم (GB):</label>
+      <input type="number" id="traffic" min="1" value="10">
+    </div>
+
+    <div>
+      <label for="days">مدت اعتبار (روز):</label>
+      <input type="number" id="days" min="1" value="30">
+    </div>
+
+    <div>
+      <label for="country">کشور IPv6:</label>
+      <select id="country">
+        <option>🇩🇪Germany</option>
+        <option>🇹🇷Turkey</option>
+        <option>🇮🇷Iran</option>
+        <option>🇮🇶Iraq</option>
+        <option>🇷🇸Syria</option>
+        <option>🇲🇫France</option>
+        <option>🇦🇪UAE</option>
+        <option>🇶🇦Qatar</option>
+        <option>🇺🇸USA</option>
+        <option>🇮🇳India</option>
+        <option>Dubai</option>
+        <option>🇵🇰Pakistan</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="dns4">DNS IPv4 اول:</label>
+      <input type="text" id="dns4" value="1.1.1.1">
+    </div>
+  </div>
+
+  <button class="btn" onclick="generateConfig()">✨ تولید کانفیگ</button>
+
+  <textarea id="output" placeholder="اینجا کانفیگ نمایش داده می‌شود"></textarea>
+
+  <div class="btn-row">
+    <button class="btn copy-btn" onclick="copyConfig()">📋 کپی کانفیگ</button>
+    <button class="btn dl-btn" onclick="downloadConfig()">⬇️ دانلود فایل .conf</button>
+  </div>
+
+  <div class="footer-id">
+    کانال رسمی: <a href="https://t.me/vpnclientpro3" target="_blank" rel="noopener">@vpnclientpro3</a>
+  </div>
+</div>
+
+<div class="toast" id="toast">انجام شد!</div>
+
+<script>
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function randomBase64(length = 32) {
+  let array = new Uint8Array(length);
+  crypto.getRandomValues(array);
+  return btoa(String.fromCharCode(...array));
+}
+
+function randomIPv4() {
+  return `10.${Math.floor(Math.random()*256)}.${Math.floor(Math.random()*256)}.${Math.floor(Math.random()*254)+1}`;
+}
+
+function randomIPv6ForCountry(country) {
+  const prefixes = {
+    "Germany": "2a02", "Turkey": "2a02", "Iran": "2a0c", "Iraq": "2a05",
+    "Syria": "2a06", "France": "2a01", "UAE": "2a03", "Qatar": "2a0b",
+    "USA": "2600", "India": "2405", "Dubai": "2a04", "Pakistan": "2400"
+  };
+  let prefix = prefixes[country] || "2001";
+  let parts = [];
+  for (let i = 0; i < 7; i++) {
+    parts.push(Math.floor(Math.random()*0xffff).toString(16));
+  }
+  return prefix + ":" + parts.join(":");
+}
+
+function generateConfig() {
+  let configName = document.getElementById("configName").value || "myvpn";
+  let users = document.getElementById("users").value;
+  let traffic = document.getElementById("traffic").value;
+  let days = document.getElementById("days").value;
+  let country = document.getElementById("country").value;
+  let dns4 = document.getElementById("dns4").value;
+
+  let privateKey = randomBase64();
+  let publicKey = randomBase64();
+  let presharedKey = randomBase64();
+  let address = randomIPv4() + "/24";
+  let mtu = [1280, 1420, 1500][Math.floor(Math.random()*3)];
+  let endpoint = `${Math.floor(Math.random()*255)+1}.${Math.floor(Math.random()*255)+1}.${Math.floor(Math.random()*255)+1}.${Math.floor(Math.random()*255)+1}:${Math.floor(Math.random()*55535)+10000}`;
+
+  let dnsList = [dns4];
+  for (let i = 0; i < 10; i++) dnsList.push(randomIPv6ForCountry(country));
+  dnsList.push("10.202.10.10");
+
+  let config = `# 🔑 Config Name: ${configName}
+# 📢 Channel: @vpnclientpro3
+# 👥 Users: ${users}
+# 📦 Traffic Limit: ${traffic}GB
+# ⏳ Expiry: ${days} days
+
+[Interface]
+PrivateKey = ${privateKey}
+Address = ${address}
+MTU = ${mtu}
+DNS = ${dnsList.join(", ")}
+
+[Peer]
+PublicKey = ${publicKey}
+PresharedKey = ${presharedKey}
+Endpoint = ${endpoint}
+PersistentKeepalive = 25`;
+
+  document.getElementById("output").value = config;
+}
+
+function copyConfig() {
+  let text = document.getElementById("output").value;
+  if (!text) return showToast("اول کانفیگ بسازید!");
+  navigator.clipboard.writeText(text);
+  showToast("کپی شد ✅");
+}
+
+function downloadConfig() {
+  let text = document.getElementById("output").value;
+  let name = document.getElementById("configName").value || "wireguard";
+  if (!text) {
+    showToast("ابتدا کانفیگ تولید کنید!");
+    return;
+  }
+  let blob = new Blob([text], { type: "text/plain" });
+  let url = URL.createObjectURL(blob);
+  let a = document.createElement("a");
+  a.href = url;
+  a.download = name + ".conf";
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("فایل .conf دانلود شد ✅");
+}
+</script>
+
+</body>
+</html>
